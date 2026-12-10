@@ -64,7 +64,7 @@ public class SpeechMongo implements Speech {
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("id", getID());
         jsonObject.put("text", getText());
-        jsonObject.put("speaker", getSpeaker());
+        jsonObject.put("speaker", getSpeaker().toJSON());
         jsonObject.put("wp", getWP());
         jsonObject.put("date", date.toString());
         jsonObject.put("protocol_id", getProtocolID());

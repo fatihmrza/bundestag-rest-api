@@ -9,6 +9,7 @@ import org.texttechnologylab.data.ParliamentService;
 import org.texttechnologylab.data.Speaker;
 import org.texttechnologylab.data.Speech;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -24,15 +25,19 @@ public class RESTHandler {
             config.routes.get("/speeches", ctx -> getSpeeches(ctx));
             config.routes.get("/speakers", ctx -> getSpeakers(ctx));
             config.routes.get("/speakers/{id}", ctx -> getSpeakersById(ctx));
-            config.routes.get("/speeches/{id}", ctx -> getSpeechesById());
+            config.routes.get("/speeches/{id}", ctx -> getSpeechesById(ctx));
         }).start(port);
 
     }
 
+
+
+
+
     private void getSpeakers(Context ctx){
         List<Bson> conditions = new ArrayList<>();
-        String party = ctx.pathParam("party");
-        String wp = ctx.pathParam("period");
+        String party = ctx.queryParam("party");
+        String wp = ctx.queryParam("period");
 
 
         if (party != null){
@@ -51,9 +56,15 @@ public class RESTHandler {
             filter = Filters.and(conditions);
         }
         List<Speaker> speakers = service.getSpeakers(new Document(), filter, null);
+        if (speakers.isEmpty()){
+            ctx.status(404).result("404 not found");
+            return;
+        }
+
         JSONArray jsonSpeakers = new JSONArray();
-        speakers.forEach(speaker -> {jsonSpeakers.put(speaker);});
-        ctx.result(jsonSpeakers.toString());
+        speakers.forEach(speaker -> {jsonSpeakers.put(speaker.toJSON());});
+        ctx.contentType("application/json; charset=UTF-8");
+        ctx.result(jsonSpeakers.toString(2));
 
 
 
@@ -61,19 +72,13 @@ public class RESTHandler {
 
     private void getSpeeches(Context ctx){
         List<Bson> conditions = new ArrayList<>();
-        String id = ctx.pathParam("id");
-        String period = ctx.pathParam("period");
-        String from = ctx.pathParam("from");
-        String to = ctx.pathParam("to");
+        String id = ctx.queryParam("id");
+        String period = ctx.queryParam("period");
+        String from = ctx.queryParam("from");
+        String to = ctx.queryParam("to");
 
         if (id != null){
-            try{
-                int intId = Integer.parseInt(id);
-                conditions.add(Filters.eq("id", intId));
-            } catch (NumberFormatException e){
-                ctx.status(404).result("id must be a number");
-
-            }
+            conditions.add(Filters.eq("speaker", id));
         }
 
         if (period != null){
@@ -81,57 +86,66 @@ public class RESTHandler {
                 int intPeriod = Integer.parseInt(period);
                 conditions.add(Filters.eq("wp", intPeriod));
             } catch (NumberFormatException e) {
-                ctx.status(404).result("period must be a number");
+                ctx.status(400).result("period must be a number");
+                return;
             }
         }
 
         if ((from != null) && (to != null)){
             try{
-                Date startDate = LocalDate.parse()
+                LocalDate startDate = LocalDate.parse(from);
+                LocalDate endDate = LocalDate.parse(to);
+                Bson filterFrom = Filters.gt("datum", startDate);
+                Bson filterTo = Filters.gt("datum", endDate);
+                conditions.add(Filters.and(filterFrom, filterTo));
+            } catch (DateTimeException e){
+                ctx.status(400).result("Dates must use yyyy-MM-dd format.");
+                return;
             }
         }
-        List<Speech> speeches = service.getSpeeches(new Document(), new Document(), null);
+
+        Bson filter = new Document();
+        if (!conditions.isEmpty()){
+            filter = Filters.and(conditions);
+        }
+
+        List<Speech> speeches = service.getSpeeches(new Document(), filter, null);
+        if (speeches.isEmpty()){
+            ctx.status(404).result("404 not found");
+            return;
+        }
         JSONArray jsonSpeeches = new JSONArray();
         speeches.forEach(speech -> { jsonSpeeches.put(speech.toJSON()); });
-        ctx.result(jsonSpeeches.toString());
+        ctx.contentType("application/json; charset=UTF-8");
+        ctx.result(jsonSpeeches.toString(2));
     }
 
     private void getSpeakersById(Context ctx){
-        int id; // to access id outside of try.
-        try {
-            id = Integer.parseInt(ctx.pathParam("id"));
-        } catch (NumberFormatException e) {
-            ctx.status(400).result("ID must be a number."); // i learned that 400 is a status code of html which means bad request.
-            return;
-        }
+
+        String id = ctx.pathParam("id");
+
+
         List<Speaker> speakers = service.getSpeakers(new Document(), Filters.eq("_id", id), null);
         if (speakers.isEmpty()){
             ctx.status(404).result("Speaker not found"); // 404 not found.
             return;
         }
-
-        ctx.result(speakers.getFirst().toJSON().toString());
+        ctx.contentType("application/json; charset=UTF-8");
+        ctx.result(speakers.getFirst().toJSON().toString(2));
 
     }
 
-    private void getSpeakerByParty(Context ctx){
-        JSONArray jsonSpeakers = new JSONArray();
-        String party = ctx.pathParam("party");
-        if (party != null){
-            if (party.isBlank()){
-                ctx.status(400).result("The party cannot be empty.");
-                return;
-            }
+    private void getSpeechesById(Context ctx){
+        String id = ctx.pathParam("id");
+        Bson filter = Filters.eq("_id", id);
+        List<Speech> speeches = service.getSpeeches(new Document(), filter, null);
+        if (speeches.isEmpty()){
+            ctx.status(404).result("Speech not found");
         }
-        Bson filter = Filters.eq("party", party);
-        List<Speaker> speakers = service.getSpeakers(new Document(), filter, null);
-        speakers.forEach(speaker -> jsonSpeakers.put(speaker.toJSON()));
-        ctx.result(jsonSpeakers.toString());
-
-
+        ctx.contentType("application/json; charset=UTF-8");
+        ctx.result(speeches.getFirst().toJSON().toString(2));
     }
 
-    private void
 
 
 }

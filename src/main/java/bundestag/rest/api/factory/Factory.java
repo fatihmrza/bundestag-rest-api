@@ -15,12 +15,14 @@ import java.util.*;
 public class Factory implements ParliamentFactory {
     private ParliamentService service;
 
-    public Factory(ParliamentService service){
+    public Factory(){}
+
+    public void setService(ParliamentService service){
         this.service = service;
     }
 
     public Speaker getSpeaker(Document bsonDocument){
-        String id = bsonDocument.getInteger("_id").toString();
+        String id = bsonDocument.getString("_id");
         String name = bsonDocument.getString("name");
         String firstName = bsonDocument.getString("vorname");
         String profession = bsonDocument.getString("beruf");
@@ -36,9 +38,10 @@ public class Factory implements ParliamentFactory {
 
 
     public Speech getSpeech(Document bsonDocument){
-        String id = bsonDocument.getInteger("_id").toString();
+        String id = bsonDocument.getString("_id");
         String text = bsonDocument.getString("text");
-        Speaker speaker = idToSpeaker(bsonDocument.getInteger(id));
+        String speakerId = bsonDocument.getString("speaker");
+        Speaker speaker = idToSpeaker(speakerId);
         int wp = bsonDocument.getInteger("wp");
         Date date = bsonDocument.getDate("datum");
         int protocolId = bsonDocument.getInteger("protocolid");
@@ -56,11 +59,11 @@ public class Factory implements ParliamentFactory {
     }
 
 
-    private Speaker idToSpeaker(int id){
+    private Speaker idToSpeaker(String id){
             try {
-                return service.getSpeakers(new Document(), Filters.eq("id", id), null).getFirst();
+                return service.getSpeakers(new Document(), Filters.eq("_id", id), null).getFirst();
 
-            } catch (IndexOutOfBoundsException e) {
+            } catch (NoSuchElementException e) {
                 throw new IndexOutOfBoundsException("none of speaker was founded with this id.");
             }
             }
