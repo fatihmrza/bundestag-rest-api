@@ -1,11 +1,16 @@
 package bundestag.rest.api.objects;
 
 
+import com.mongodb.client.model.Filters;
+import org.bson.Document;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.texttechnologylab.data.ParliamentObject;
+import org.texttechnologylab.data.ParliamentService;
 import org.texttechnologylab.data.Speaker;
 import org.texttechnologylab.data.Speech;
 
+import javax.print.Doc;
 import java.util.*;
 
 public class SpeakerMongo implements Speaker {
@@ -19,10 +24,12 @@ public class SpeakerMongo implements Speaker {
     private String party = "";
     private Set<Integer> periods = new LinkedHashSet<>();
     private List<Speech> speeches = new ArrayList<>();
+    private ParliamentService service;
+    private boolean loadedSpeeches = false;
 
 
     public SpeakerMongo(String id, String name, String firstName, String profession, Date birthday, Date dateofDeath, String academicTitle, String party,
-                         Set<Integer> periods){
+                         Set<Integer> periods, ParliamentService service){
         this.id = id;
         this.name = name;
         this.firstName = firstName;
@@ -32,6 +39,7 @@ public class SpeakerMongo implements Speaker {
         this.academicTitle = academicTitle;
         this.party = party;
         this.periods = periods;
+        this.service = service;
     }
 
     public String getID() {
@@ -71,12 +79,13 @@ public class SpeakerMongo implements Speaker {
     }
 
     public List<Speech> getSpeeches(){
-        return this.speeches;
+       if (!loadedSpeeches){
+            this.speeches = service.getSpeeches(new Document(), Filters.eq("speaker", this.getID()), null);
+            this.loadedSpeeches = true;
+       }
+       return this.speeches;
     }
 
-    public void addSpeech(List<Speech> speeches){
-        this.speeches.addAll(speeches);
-    }
 
     @Override
     public int compareTo(ParliamentObject other){
@@ -95,7 +104,11 @@ public class SpeakerMongo implements Speaker {
         jsonObject.put("academic_title", this.getAcademicTitle());
         jsonObject.put("party", this.getParty());
         jsonObject.put("periods", this.getPeriods());
-        jsonObject.put("speeches", this.getSpeeches());
+        JSONArray jsonArray = new JSONArray();
+        for (Speech speech : this.getSpeeches()){
+            jsonArray.put(speech.getID());
+        }
+        jsonObject.put("speeches", jsonArray);
         return jsonObject;
     }
 

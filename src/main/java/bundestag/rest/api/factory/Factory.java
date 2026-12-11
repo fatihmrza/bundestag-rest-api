@@ -15,6 +15,7 @@ import java.util.*;
 
 public class Factory implements ParliamentFactory {
     private ParliamentService service;
+    private Map<String, Speaker> speakers = new HashMap<>(); // i wanted to reduce query duration for idToSpeaker()
 
     public Factory(){}
 
@@ -32,21 +33,20 @@ public class Factory implements ParliamentFactory {
         String academicTitle = bsonDocument.getString("akademischer_titel");
         String party = bsonDocument.getString("partei");
         Set<Integer> periods = listToSet(bsonDocument.getList("perioden", Integer.class));
-
-
-        return new SpeakerMongo(id, name, firstName, profession, birthday, dateofDeath, academicTitle, party, periods);
+        Speaker speaker = new SpeakerMongo(id, name, firstName, profession, birthday, dateofDeath, academicTitle, party, periods, service);
+        speakers.put(speaker.getID(), speaker);
+        return speaker;
     }
 
 
     public Speech getSpeech(Document bsonDocument){
         String id = bsonDocument.getString("_id");
-        String text = bsonDocument.getString("text");
+        String text = bsonDocument.getString("content");
         String speakerId = bsonDocument.getString("speaker");
         Speaker speaker = idToSpeaker(speakerId);
         int wp = bsonDocument.getInteger("wp");
         Date date = bsonDocument.getDate("datum");
         int protocolId = bsonDocument.getInteger("protocolid");
-
         return new SpeechMongo(id, text, speaker, wp, date, protocolId);
 
     }
@@ -64,6 +64,9 @@ public class Factory implements ParliamentFactory {
 
     private Speaker idToSpeaker(String id){
             try {
+                if (speakers.containsKey(id)){
+                    return speakers.get(id);
+                }
                 return service.getSpeakers(new Document(), Filters.eq("_id", id), null).getFirst();
 
             } catch (NoSuchElementException e) {
