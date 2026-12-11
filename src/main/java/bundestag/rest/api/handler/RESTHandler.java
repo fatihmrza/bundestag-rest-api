@@ -1,5 +1,6 @@
 package bundestag.rest.api.handler;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Sorts;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import org.bson.Document;
@@ -72,7 +73,7 @@ public class RESTHandler {
 
     private void getSpeeches(Context ctx){
         List<Bson> conditions = new ArrayList<>();
-        String id = ctx.queryParam("id");
+        String id = ctx.queryParam("speakerId");
         String period = ctx.queryParam("period");
         String from = ctx.queryParam("from");
         String to = ctx.queryParam("to");
@@ -96,7 +97,7 @@ public class RESTHandler {
                 LocalDate startDate = LocalDate.parse(from);
                 LocalDate endDate = LocalDate.parse(to);
                 Bson filterFrom = Filters.gt("datum", startDate);
-                Bson filterTo = Filters.gt("datum", endDate);
+                Bson filterTo = Filters.lt("datum", endDate);
                 conditions.add(Filters.and(filterFrom, filterTo));
             } catch (DateTimeException e){
                 ctx.status(400).result("Dates must use yyyy-MM-dd format.");
@@ -109,7 +110,7 @@ public class RESTHandler {
             filter = Filters.and(conditions);
         }
 
-        List<Speech> speeches = service.getSpeeches(new Document(), filter, null);
+        List<Speech> speeches = service.getSpeeches(new Document(), filter, Sorts.ascending("datum"));
         if (speeches.isEmpty()){
             ctx.status(404).result("404 not found");
             return;

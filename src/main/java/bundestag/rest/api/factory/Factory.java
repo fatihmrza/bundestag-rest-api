@@ -10,6 +10,7 @@ import org.texttechnologylab.data.ParliamentService;
 import org.texttechnologylab.data.Speaker;
 import org.texttechnologylab.data.Speech;
 
+import java.nio.file.Path;
 import java.util.*;
 
 public class Factory implements ParliamentFactory {
@@ -52,7 +53,9 @@ public class Factory implements ParliamentFactory {
 
 
     private Set<Integer> listToSet(List<Integer> listPeriods){
-        listPeriods.sort(Comparator.naturalOrder()); // sorting list ascent order
+        if (listPeriods == null) {
+            return new LinkedHashSet<>();
+        }
         Set<Integer> periods = new LinkedHashSet<>();
         listPeriods.forEach(period -> {periods.add(period);});
         return periods;
@@ -64,7 +67,7 @@ public class Factory implements ParliamentFactory {
                 return service.getSpeakers(new Document(), Filters.eq("_id", id), null).getFirst();
 
             } catch (NoSuchElementException e) {
-                throw new IndexOutOfBoundsException("none of speaker was founded with this id.");
+                throw new NoSuchElementException("none of speaker was founded with this id.");
             }
             }
 
