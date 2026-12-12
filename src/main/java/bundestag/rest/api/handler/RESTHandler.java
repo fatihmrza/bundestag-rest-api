@@ -88,6 +88,7 @@ public class RESTHandler {
                 conditions.add(Filters.eq("perioden", period));
             } catch (NumberFormatException e) {
                 ctx.status(400).result("period must be a number");
+                return;
             }
         }
         Bson filter = new Document();
@@ -278,7 +279,7 @@ public class RESTHandler {
                             description = "speeches are listed"
                     ),
                     @OpenApiResponse(
-                            status = "200",
+                            status = "404",
                             description = "there is no speech with this id"
                     )
             }
@@ -289,6 +290,7 @@ public class RESTHandler {
         List<Speech> speeches = service.getSpeeches(new Document(), filter, null);
         if (speeches.isEmpty()){
             ctx.status(404).result("Speech not found");
+            return;
         }
         ctx.contentType("application/json; charset=UTF-8");
         ctx.result(speeches.getFirst().toJSON().toString(2));
