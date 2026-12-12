@@ -48,18 +48,18 @@ public class RESTHandler {
             methods = HttpMethod.GET,
             summary = "Get Speakers by filtering options party and period",
             tags = {"Speakers"},
-            pathParams = {
+            queryParams = {
                     @OpenApiParam(
                             name = "party",
                             type = String.class,
-                            required = false,
-                            description = "Party of speakers"
+                            description = "Party of speakers",
+                            required = false
                     ),
                     @OpenApiParam(
                             name = "period",
                             type = Integer.class,
-                            required = false,
-                            description = "Election period of speakers"
+                            description = "Election period of speakers",
+                            required = false
                     )
             },
             responses = {
@@ -85,7 +85,7 @@ public class RESTHandler {
         if (wp != null){
             try{
                 int period = Integer.parseInt(wp);
-                conditions.add(Filters.eq("wp", period));
+                conditions.add(Filters.eq("perioden", period));
             } catch (NumberFormatException e) {
                 ctx.status(400).result("period must be a number");
             }
@@ -108,7 +108,47 @@ public class RESTHandler {
 
 
     }
+    @OpenApi(
+            path = "/speeches",
+            methods = HttpMethod.GET,
+            summary = "Get speeches by filtering options speaker id, period and date timeline",
+            tags = {"Speeches"},
+            queryParams = {
+                    @OpenApiParam(
+                            name = "speakerId",
+                            type = String.class,
+                            description = "id of speaker",
+                            required = false
+                    ),
+                    @OpenApiParam(
+                            name = "period",
+                            type = Integer.class,
+                            description = "period of speech",
+                            required = false
+                    ),
+                    @OpenApiParam(
+                            name = "from",
+                            type = String.class,
+                            description = "starting point of date"
+                    ),
+                    @OpenApiParam(
+                            name = "to",
+                            type = String.class,
+                            description = "end point of date"
+                    )
 
+            },
+            responses = {
+                    @OpenApiResponse(
+                            status = "200",
+                            description = "speeches are listed"
+                    ),
+                    @OpenApiResponse(
+                            status = "404",
+                            description = "There is no speech"
+                    )
+            }
+    )
     private void getSpeeches(Context ctx){
         List<Bson> conditions = new ArrayList<>();
         String id = ctx.queryParam("speakerId");
@@ -127,6 +167,26 @@ public class RESTHandler {
             } catch (NumberFormatException e) {
                 ctx.status(400).result("period must be a number");
                 return;
+            }
+        }
+
+        if ((from != null) && (to == null)){
+            try{
+                LocalDate startDate = LocalDate.parse(from);
+                Bson filterFrom = Filters.gt("datum", startDate);
+                conditions.add(filterFrom);
+            } catch (DateTimeException e) {
+                ctx.status(400).result("Dates must use yyyy-MM-dd format.");
+            }
+        }
+
+        if ((from == null) && (to != null)){
+            try{
+                LocalDate endDate = LocalDate.parse(to);
+                Bson filterTo = Filters.lt("datum", endDate);
+                conditions.add(filterTo);
+            } catch (DateTimeException e) {
+                ctx.status(400).result("Dates must use yyyy-MM-dd format.");
             }
         }
 
@@ -199,7 +259,30 @@ public class RESTHandler {
         ctx.result(speakers.getFirst().toJSON().toString(2));
 
     }
-
+    @OpenApi    (
+            path = "/speeches/{id}",
+            methods = HttpMethod.GET,
+            description = "get speeches with id",
+            tags = {"Speeches"},
+            pathParams = {
+                    @OpenApiParam(
+                            name = "id",
+                            type = String.class,
+                            description = "id of speech",
+                            required = true
+                    )
+            },
+            responses = {
+                    @OpenApiResponse(
+                            status = "200",
+                            description = "speeches are listed"
+                    ),
+                    @OpenApiResponse(
+                            status = "200",
+                            description = "there is no speech with this id"
+                    )
+            }
+    )
     private void getSpeechesById(Context ctx){
         String id = ctx.pathParam("id");
         Bson filter = Filters.eq("_id", id);
