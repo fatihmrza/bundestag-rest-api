@@ -3,17 +3,23 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.openapi.HttpMethod;
+import io.javalin.openapi.OpenApi;
+import io.javalin.openapi.plugin.OpenApiPlugin;
+import io.javalin.openapi.plugin.swagger.SwaggerPlugin;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.json.JSONArray;
 import org.texttechnologylab.data.ParliamentService;
 import org.texttechnologylab.data.Speaker;
 import org.texttechnologylab.data.Speech;
-
+import io.javalin.openapi.OpenApi;
+import io.javalin.openapi.OpenApiParam;
+import io.javalin.openapi.OpenApiResponse;
+import io.javalin.openapi.HttpMethod;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class RESTHandler {
@@ -23,6 +29,9 @@ public class RESTHandler {
         this.service = service;
 
         Javalin.create(config -> {
+            config.registerPlugin(new OpenApiPlugin(openapi -> {}));
+            config.registerPlugin(new SwaggerPlugin());
+
             config.routes.get("/speeches", ctx -> getSpeeches(ctx));
             config.routes.get("/speakers", ctx -> getSpeakers(ctx));
             config.routes.get("/speakers/{id}", ctx -> getSpeakersById(ctx));
@@ -34,7 +43,36 @@ public class RESTHandler {
 
 
 
-
+    @OpenApi(
+            path = "/speakers",
+            methods = HttpMethod.GET,
+            summary = "Get Speakers by filtering options party and period",
+            tags = {"Speakers"},
+            pathParams = {
+                    @OpenApiParam(
+                            name = "party",
+                            type = String.class,
+                            required = false,
+                            description = "Party of speakers"
+                    ),
+                    @OpenApiParam(
+                            name = "period",
+                            type = Integer.class,
+                            required = false,
+                            description = "Election period of speakers"
+                    )
+            },
+            responses = {
+                    @OpenApiResponse(
+                            status = "200",
+                            description = "Speakers listed."
+                    ),
+                    @OpenApiResponse(
+                            status = "404",
+                            description = "There is no speaker"
+                    )
+            }
+    )
     private void getSpeakers(Context ctx){
         List<Bson> conditions = new ArrayList<>();
         String party = ctx.queryParam("party");
@@ -121,6 +159,32 @@ public class RESTHandler {
         ctx.result(jsonSpeeches.toString(2));
     }
 
+
+    @OpenApi(
+            path = "/speakers/{id}",
+            methods = HttpMethod.GET,
+            summary = "Get Speaker By Id",
+            tags = {"Speakers"},
+            pathParams = {
+                    @OpenApiParam(
+                            name = "id",
+                            type = String.class,
+                            required = true,
+                            description = "Speaker ID"
+
+                    )
+    },
+            responses = {
+                    @OpenApiResponse(
+                            status = "200",
+                            description = "Speaker found"
+                    ),
+                    @OpenApiResponse(
+                            status = "404",
+                            description = "Speaker not found"
+                    )
+            }
+    )
     private void getSpeakersById(Context ctx){
 
         String id = ctx.pathParam("id");
