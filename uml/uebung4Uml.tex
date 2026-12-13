@@ -15,28 +15,28 @@
 
 \maketitle
 \section*{UML-Diagramms}
-\noindent\resizebox{\textwidth}{!}{% // same thing for fit the table
+\noindent\resizebox{\textwidth}{!}{% % same thing for fit the table
 
 \begin{tikzpicture}
 \begin{umlpackage}[x=0,y=0, name=restapi]{bundestag.rest.api}
 \begin{umlpackage}[x=0,y=0]{factory}
-\umlclass[x=0, y=0, name=factory, scale=0.8]{Factory}{-service: ParliamentService \\ speakers: Map$<$String, Speaker$>$}{+setService(): void \\ +getSpeaker(): Speaker \\ +getSpeech(): Speech \\ -listToSet(..): Set$<$Integer$>$ \\ -idToSpeaker(..): Speaker}
+\umlclass[x=0, y=0, name=factory, scale=0.8]{Factory}{-service: ParliamentService \\ -speakers: Map$<$String, Speaker$>$}{+setService(): void \\ +getSpeaker(): Speaker \\ +getSpeech(): Speech \\ -listToSet(..): Set$<$Integer$>$ \\ -idToSpeaker(..): Speaker}
 \end{umlpackage}
 \begin{umlpackage}[x=8, y=0]{handler}
-\umlclass[x=0, y=0, name=handler, scale = 0.8]{RESTHandler}{-service: ParliamentService}{+RESTHandler(..) \\ -getSpeakers(..): void \\ -getSpeeches: void \\ -getSpeakersById(..): void \\ -getSpeechesById(..): void}
+\umlclass[x=0, y=0, name=handler, scale = 0.8]{RESTHandler}{-service: ParliamentService}{+RESTHandler(..) \\ -getSpeakers(..): void \\ -getSpeeches(..): void \\ -getSpeakersById(..): void \\ -getSpeechesById(..): void}
 
 
 \end{umlpackage}
 
 \begin{umlpackage}[x=4, y=-7]{objects}
-\umlclass[x=-2, y=0, name= speaker, scale= 0.8]{SpeakerMongo}{-id: String \\ -name: String \\ -firstName: String \\ -profession: String\\ -birthday: Date \\ dateOfDeath: Date \\ academicTitle: String \\ -party: String \\ -periods: Set$<$Integer$>$ \\ -speeches: List$<$Speeches$>$ \\ -service: ParliamentService \\ -loadedSpeeches: boolean}{+get(..) \\ +compareTo(..): int \\ +toJson(): JSONObject \\ +toString(): String}
+\umlclass[x=-2, y=0, name= speaker, scale= 0.8]{SpeakerMongo}{-id: String \\ -name: String \\ -firstName: String \\ -profession: String\\ -birthday: Date \\ -dateOfDeath: Date \\ -academicTitle: String \\ -party: String \\ -periods: Set$<$Integer$>$ \\ -speeches: List$<$Speech$>$ \\ -service: ParliamentService \\ -loadedSpeeches: boolean}{+get(..) \\ +compareTo(..): int \\ +toJSON(): JSONObject \\ +toString(): String}
 
-\umlclass[x=2, y=0, name= speech, scale = 0.8]{SpeechMongo}{-id: String \\ -text: String \\ -speaker: Speaker \\ -wp: int \\ -date: Date \\ -protocolId: int}{+get(..) \\ +compareTo(..): int \\ +toJson(): JSONObject \\ +toString(): String}
+\umlclass[x=2, y=0, name= speech, scale = 0.8]{SpeechMongo}{-id: String \\ -text: String \\ -speaker: Speaker \\ -wp: int \\ -date: Date \\ -protocolId: int}{+get(..) \\ +compareTo(..): int \\ +toJSON(): JSONObject \\ +toString(): String}
 \end{umlpackage}
 \end{umlpackage}
 \umlclass[x=-7, y=0, name=factorytest, scale= 0.6]{FactoryTest}{-factory: Factory \\ -service: ParliamentService}{init(): void \\ createSpeakerFromDocument(): void \\ getSpeechesOfSpeakerFromDatabase: void \\ createSpeechFromDocument(): void}
 
-\umlclass[x=-7, y=-4, name= resttest, scale= 0.6]{RESTHandlerTest}{}{returnsSpeeches400ForInvalidPeriod(): void \\ returnsSpeakerForId(): void \\ returnsSpeechesForId(): void \\ returnsNotFoundForInvalidParty(): void \\ returnsAllSpeechesForSpeakerId(): void \\ returns400ForInvalidDateTimeline(): void \\ returnsSpeechesForDateTimeline(): void \\ returnsSpeechesWithIdAndPeriod():  void \\ returns404ForInvalidId(): void \\ returnsSpeakerForParty(): void \\ returnsSpeakerForPeriod(): void \\ returnsSpeakerForPartyAndPeriod(): void \\  returnsSpeakers404ForInvalidPeriod(): void \\ returnsSpeechesForPeriod(): void \\ returnsSpeeches404ForInvalidSpeakerId(): void \\ returnsSpeechesForSpeakerPeriodDate(): void \\ returnsAllSpeakers(): void \\ returnsAllSpeeches(): void}
+\umlclass[x=-7, y=-4, name= resttest, scale= 0.6]{RESTHandlerTest}{}{returnsSpeeches400ForInvalidPeriod(): void \\ returnsSpeakerForId(): void \\ returnsSpeechesForId(): void \\ returnsNotFoundForInvalidParty(): void \\ returnsAllSpeechesForSpeakerId(): void \\ returns400ForInvalidDateTimeline(): void \\ returnsSpeechesForDateTimeline(): void \\ returnsSpeechesWithIdAndPeriod():  void \\ returns404ForInvalidId(): void \\ returnsSpeakerForParty(): void \\ returnsSpeakerForPeriod(): void \\ returnsSpeakerForPartyAndPeriod(): void \\  returnsSpeakers400ForInvalidPeriod(): void \\ returnsSpeechesForPeriod(): void \\ returnsSpeeches404ForInvalidSpeakerId(): void \\ returnsSpeechesForSpeakerPeriodDate(): void \\ returnsAllSpeakers(): void \\ returnsAllSpeeches(): void}
 
 \begin{umlpackage}[x=-7, y=-13, name=ttldata]{org.texttechnologylab.data}
 \umlclass[x=0, y=0, scale = 0.7, name = service]{ParliamentService}{-SPEECH\_COLLECTION: String {"readOnly"} \\ -SPEAKER\_COLLECTION: String {"readOnly"} \\ -pDatabase: MongoDatabase \\ -pClient: MongoClient \\ -pFactory: ParliamentFactory}{+ParliamentService(pFactory: ParliamentFactory) \\ -getConfig(): MongoDBConfig \\ -init(): void \\ -getCollection(..): MongoCollection$<$Document$>$ \\ +getSpeeches(..): List$<$Speech$>$ \\ +getSpeeches(..): List$<$Speech$>$ \\ +getSpeakers(..): List$<$Speaker$>$ \\ +getSpeakers(..): List$<$Speaker$>$}
@@ -53,7 +53,7 @@
 \umlassoc[mult1=0..*, mult2=1]{SpeakerMongo}{ParliamentService}
 \umlassoc[mult1=0..*, mult2=1]{FactoryTest}{Factory}
 
-\umlHVHassoc[mult1=0..*, mult2=1, anchor1=west, anchor1=west, arm1=-1, pos2=2.8]{FactoryTest}{ParliamentService} // i asked it to ai because assoc was passing through the resthandler
+\umlHVHassoc[mult1=0..*, mult2=1, anchor1=west, anchor2=west, arm1=-1, pos2=2.8]{FactoryTest}{ParliamentService} % i asked it to ai because assoc was passing through the resthandler
 
 \umlimpl{Factory}{ParliamentFactory}
 \umlimpl{SpeakerMongo}{Speaker}
