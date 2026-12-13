@@ -1,0 +1,33 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Uebung3}
+\author{Fatih Mirza \\ 8500551}
+\usepackage{tikz}
+\usepackage{tikz-uml}
+\usetikzlibrary{positioning}
+\usepackage[left=1.5cm, right=1.5cm, top=1.5cm, bottom=1.5cm, includeheadfoot]{geometry}
+\date{28 November 2026}
+\usepackage{ulem}
+
+\begin{document}
+
+
+\maketitle
+\section*{UML-Diagramms}
+\begin{tikzpicture}
+\begin{umlpackage}[x=0,y=0]{bundestag rest api}
+\begin{umlpackage}[x=0,y=0]{factory}
+\umlclass[x=0, y=0, name=factory, scale=0.8]{Factory}{-service: ParliamentService \\ speakers: Map$<$String, Speaker$>$}{+setService(): void \\ +getSpeaker(): Speaker \\ +getSpeech(): Speech \\ -listToSet(..): Set$<$Integer$>$ \\ -idToSpeaker(..): Speaker}
+\end{umlpackage}
+\begin{umlpackage}[x=8, y=0]{handler}
+\umlclass[x=0, y=0, name=handler, scale = 0.8]{RESTHandler}{-service: ParliamentService}{+RESTHandler(..): RESTHandler \\ -getSpeakers(..): void \\ -getSpeeches: void \\ -getSpeakersById(..): void \\ -getSpeechesById(..): void}
+
+\end{umlpackage}
+
+
+\end{umlpackage}
+
+
+\end{tikzpicture}
+\end{document}
