@@ -22,9 +22,18 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Provides REST routes for speakers and speeches with OpenAPI documentation.
+ * @author Fatih Mirza
+ */
 public class RESTHandler {
     private ParliamentService service;
 
+    /**
+     * Registers the routes and starts the server.
+     * @param service parliament service used for queries
+     * @param port server port
+     */
     public RESTHandler(ParliamentService service, int port){
         this.service = service;
 
@@ -42,7 +51,10 @@ public class RESTHandler {
 
 
 
-
+    /**
+     * Returns speakers as JSON with optional party and period filters.
+     * @param ctx HTTP request and response context
+     */
     @OpenApi(
             path = "/speakers",
             methods = HttpMethod.GET,
@@ -109,6 +121,11 @@ public class RESTHandler {
 
 
     }
+    /**
+     * Returns speeches as JSON with optional speaker, period and date filters.
+     * Results are sorted by date.
+     * @param ctx HTTP request and response context
+     */
     @OpenApi(
             path = "/speeches",
             methods = HttpMethod.GET,
@@ -178,6 +195,7 @@ public class RESTHandler {
                 conditions.add(filterFrom);
             } catch (DateTimeException e) {
                 ctx.status(400).result("Dates must use yyyy-MM-dd format.");
+                return;
             }
         }
 
@@ -188,6 +206,7 @@ public class RESTHandler {
                 conditions.add(filterTo);
             } catch (DateTimeException e) {
                 ctx.status(400).result("Dates must use yyyy-MM-dd format.");
+                return;
             }
         }
 
@@ -220,7 +239,10 @@ public class RESTHandler {
         ctx.result(jsonSpeeches.toString(2));
     }
 
-
+    /**
+     * Returns a speaker by ID, or status 404 if no speaker is found.
+     * @param ctx HTTP request and response context
+     */
     @OpenApi(
             path = "/speakers/{id}",
             methods = HttpMethod.GET,
@@ -260,6 +282,11 @@ public class RESTHandler {
         ctx.result(speakers.getFirst().toJSON().toString(2));
 
     }
+
+    /**
+     * Returns a speech by ID, or status 404 if no speech is found.
+     * @param ctx HTTP request and response context
+     */
     @OpenApi    (
             path = "/speeches/{id}",
             methods = HttpMethod.GET,

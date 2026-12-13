@@ -19,8 +19,17 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Tests the REST routes through HTTP requests.
+ * The application must be running on port 7070.
+ * @author Fatih Mirza
+ */
 public class RESTHandlerTest {
 
+    /**
+     * Checks that an invalid speech period returns status 400.
+     * @throws Exception if the request fails
+     */
     @Test
     void returnsSpeeches400ForInvalidPeriod() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
@@ -33,6 +42,11 @@ public class RESTHandlerTest {
         assertEquals(400, response.statusCode());
 
     }
+
+    /**
+     * Checks the information returned for a known speaker ID.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeakerForId() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
@@ -49,7 +63,10 @@ public class RESTHandlerTest {
         assertEquals(20, jsonObject.getJSONArray("periods").get(0));
     }
 
-
+    /**
+     * Checks the information returned for a known speech ID.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeechesForId() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -67,6 +84,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that an unknown party returns status 404.
+     * @throws Exception if the request fails
+     */
     @Test
     void returnsNotFoundForInvalidParty() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -81,8 +102,12 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that the returned speeches belong to the requested speaker.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
-    void returnsAllSpeechesForSpeaker() throws Exception{
+    void returnsAllSpeechesForSpeakerId () throws Exception{
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:7070/speeches?speakerId=11005212"))
@@ -99,6 +124,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that an invalid date format returns status 400.
+     * @throws Exception if the request fails
+     */
     @Test
     void returns400ForInvalidDateTimeline() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -112,6 +141,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that the returned speech dates are within the requested range.
+     * @throws Exception if the request or date processing fails
+     */
     @Test
     void returnsSpeechesForDateTimeline() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
@@ -139,8 +172,12 @@ public class RESTHandlerTest {
     }
 
 
+    /**
+     * Checks that the speeches match both the speaker ID and period.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
-    void returnsSpeakerWithIdAndPeriod() throws Exception {
+    void returnsSpeechesWithIdAndPeriod() throws Exception {
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:7070/speeches?speakerId=11005212&period=21"))
@@ -159,6 +196,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that an unknown speaker ID returns status 404.
+     * @throws Exception if the request fails
+     */
     @Test
     void returns404ForInvalidId() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -172,6 +213,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that the speakers belong to the requested party.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeakerForParty() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -191,6 +236,10 @@ public class RESTHandlerTest {
 
     }
 
+    /**
+     * Checks that the speakers have the requested legislative period.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeakerForPeriod() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -209,6 +258,10 @@ public class RESTHandlerTest {
         }
     }
 
+    /**
+     * Checks that the speakers match both the party and period.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeakerForPartyAndPeriod() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -228,6 +281,10 @@ public class RESTHandlerTest {
         }
     }
 
+    /**
+     * Checks that an invalid speaker period returns status 400.
+     * @throws Exception if the request fails
+     */
     @Test
     void returnsSpeakers400ForInvalidPeriod() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -240,6 +297,10 @@ public class RESTHandlerTest {
         assertEquals(400, response.statusCode());
     }
 
+    /**
+     * Checks that the speeches have the requested legislative period.
+     * @throws Exception if the request or response processing fails
+     */
     @Test
     void returnsSpeechesForPeriod() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -258,6 +319,10 @@ public class RESTHandlerTest {
         }
     }
 
+    /**
+     * Checks that an unknown speaker ID returns status 404 for speeches.
+     * @throws Exception if the request fails
+     */
     @Test
     void returnsSpeeches404ForInvalidSpeakerId() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -270,6 +335,10 @@ public class RESTHandlerTest {
         assertEquals(404, response.statusCode());
     }
 
+    /**
+     * Checks that the speeches match the speaker, period and date range.
+     * @throws Exception if the request or date processing fails
+     */
     @Test
     void returnsSpeechesForSpeakerPeriodDate() throws  Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -298,6 +367,11 @@ public class RESTHandlerTest {
 
         }
     }
+
+    /**
+     * Checks that the speaker route returns status 200 without filters.
+     * @throws Exception if the request fails
+     */
     @Test
     void returnsAllSpeakers() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
@@ -308,8 +382,13 @@ public class RESTHandlerTest {
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(200, response.statusCode());
     }
+
+    /**
+     * Checks that the speech route returns status 200 without filters.
+     * @throws Exception if the request fails
+     */
     @Test
-    void returnAllSpeeches() throws Exception{
+    void returnsAllSpeeches() throws Exception{
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:7070/speeches"))

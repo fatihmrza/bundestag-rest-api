@@ -14,15 +14,26 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * Tests document conversion and access to a speaker's speeches.
+ * Some tests use the provided database.
+ * @author Fatih Mirza
+ */
 public class FactoryTest {
-    Factory factory = new Factory();
-    ParliamentService service = new ParliamentService(factory);
+    private Factory factory = new Factory();
+    private ParliamentService service = new ParliamentService(factory);
 
+    /**
+     * Sets the service used by the factory before each test.
+     */
     @BeforeEach
     void init(){
         factory.setService(service);
     }
 
+    /**
+     * Checks speaker creation from a document with missing optional fields.
+     */
     @Test
     void createSpeakerFromDocument(){
         Document document = new Document();
@@ -37,6 +48,9 @@ public class FactoryTest {
         assertNull(speaker.getDateofDeath());
     }
 
+    /**
+     * Checks the speaker and period of speeches loaded from the database.
+     */
     @Test
     void getSpeechesOfSpeakerFromDatabase(){
         Speaker speaker = service.getSpeakers(new Document(), Filters.eq("_id", "11005212"), null).getFirst();
@@ -48,6 +62,9 @@ public class FactoryTest {
         }
     }
 
+    /**
+     * Checks speech creation from a document and its speaker reference.
+     */
     @Test
     void createSpeechFromDocument(){
         Document document = new Document();

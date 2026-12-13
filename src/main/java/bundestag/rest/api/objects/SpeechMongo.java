@@ -8,6 +8,10 @@ import org.texttechnologylab.data.Speech;
 import java.text.ParseException;
 import java.util.Date;
 
+/**
+ * Stores speech information and its speaker.
+ * @author Fatih Mirza
+ */
 public class SpeechMongo implements Speech {
     private String id = "";
     private String text = "";
@@ -16,6 +20,15 @@ public class SpeechMongo implements Speech {
     private Date date = null;
     private int protocolId = 0;
 
+    /**
+     * Creates a speech with the given information.
+     * @param id speech ID
+     * @param text speech content
+     * @param speaker speaker of the speech
+     * @param wp legislative period
+     * @param date speech date
+     * @param protocolId protocol ID
+     */
     public SpeechMongo(String id, String text, Speaker speaker, int wp, Date date, int protocolId){
         this.id = id;
         this.text = text;
@@ -24,41 +37,75 @@ public class SpeechMongo implements Speech {
         this.date = date;
         this.protocolId = protocolId;
     }
+
+    /**
+     * Returns the speech ID.
+     * @return the speech ID
+     */
     @Override
     public String getID(){
         return this.id;
     }
-
+    /**
+     * Returns the speech content.
+     * @return the speech content
+     */
     @Override
     public String getText() {
         return text;
     }
 
+    /**
+     * Returns the speaker of the speech.
+     * @return the speaker
+     */
     @Override
     public Speaker getSpeaker(){
         return speaker;
     }
 
+    /**
+     * Returns the legislative period.
+     * @return the legislative period
+     */
     @Override
     public int getWP(){
         return this.wp;
     }
 
+    /**
+     * Returns the speech date.
+     * @return the speech date
+     * @throws ParseException declared by the Speech interface
+     */
     @Override
     public Date getDate() throws ParseException {
         return this.date;
     }
 
+    /**
+     * Returns the protocol ID.
+     * @return the protocol ID
+     */
     @Override
     public int getProtocolID(){
         return this.protocolId;
     }
 
+    /**
+     * Compares this object with another object by ID.
+     * @param other object to compare
+     * @return a negative number, zero, or a positive number based on ID order
+     */
     @Override
     public int compareTo(ParliamentObject other){
         return this.id.compareTo(other.getID());
     }
 
+    /**
+     * Converts the speech information and speaker ID to JSON.
+     * @return the speech as a JSON object
+     */
     @Override
     public JSONObject toJSON(){
         JSONObject jsonObject = new JSONObject();
@@ -73,6 +120,10 @@ public class SpeechMongo implements Speech {
         return jsonObject;
     }
 
+    /**
+     * Returns the speech information as text.
+     * @return the speech information
+     */
     @Override
     public String toString(){
         return ("Text: "+ text + " " + "Speaker name: " + speaker.getFirstName() + " " +

@@ -13,16 +13,29 @@ import org.texttechnologylab.data.Speech;
 import java.nio.file.Path;
 import java.util.*;
 
+/**
+ * Factory class implementing ParliamentFactory to converting query documents into ParliamentObject
+ * @author Fatih Mirza
+ */
 public class Factory implements ParliamentFactory {
     private ParliamentService service;
     private Map<String, Speaker> speakers = new HashMap<>(); // i wanted to reduce query duration for idToSpeaker()
 
     public Factory(){}
 
+    /**
+     * Sets the service used for database queries.
+     * @param service parliament service
+     */
     public void setService(ParliamentService service){
         this.service = service;
     }
 
+    /**
+     * Creates a speaker from a document and stores it in the cache.
+     * @param bsonDocument speaker document
+     * @return the speaker
+     */
     public Speaker getSpeaker(Document bsonDocument){
         String id = bsonDocument.getString("_id");
         String name = bsonDocument.getString("name");
@@ -38,7 +51,12 @@ public class Factory implements ParliamentFactory {
         return speaker;
     }
 
-
+    /**
+     * Creates a speech from a document and finds its speaker.
+     * @param bsonDocument speech document
+     * @return the speech
+     * @throws NoSuchElementException if the speaker is not found
+     */
     public Speech getSpeech(Document bsonDocument){
         String id = bsonDocument.getString("_id");
         String text = bsonDocument.getString("content");
@@ -51,7 +69,11 @@ public class Factory implements ParliamentFactory {
 
     }
 
-
+    /**
+     * Converts periods to a set without duplicates.
+     * @param listPeriods list of periods
+     * @return the periods, or an empty set if the list is null
+     */
     private Set<Integer> listToSet(List<Integer> listPeriods){
         if (listPeriods == null) {
             return new LinkedHashSet<>();
@@ -61,7 +83,12 @@ public class Factory implements ParliamentFactory {
         return periods;
     }
 
-
+    /**
+     * Finds a speaker in the cache or database.
+     * @param id speaker ID
+     * @return the matching speaker
+     * @throws NoSuchElementException if the speaker is not found
+     */
     private Speaker idToSpeaker(String id){
             try {
                 if (speakers.containsKey(id)){
